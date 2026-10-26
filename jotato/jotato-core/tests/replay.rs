@@ -15,6 +15,7 @@ fn rom(path: &str) -> Option<Vec<u8>> {
 
 // (a) record 300 LCG frames, replay: no mismatch, identical final chain, byte round-trip.
 #[test]
+#[ignore = "emulates ~1500 frames/cart; run: cargo test --release -p jotato-core --test replay -- --include-ignored"]
 fn record_replay_roundtrip() {
     for (sys, path) in CARTS {
         let Some(rom) = rom(path) else { continue };
@@ -33,6 +34,7 @@ fn record_replay_roundtrip() {
 
 // (b) tampering: input flip still runs; corrupted checkpoint is located; wrong ROM rejected.
 #[test]
+#[ignore = "emulates ~1500 frames/cart; run: cargo test --release -p jotato-core --test replay -- --include-ignored"]
 fn tamper_detection() {
     for (sys, path) in CARTS {
         let Some(rom) = rom(path) else { continue };
