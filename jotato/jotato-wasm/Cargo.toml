@@ -1,0 +1,19 @@
+[package]
+name = "jotato-wasm"
+version = { workspace = true }
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "wasm-bindgen wrapper over jotato-core's Machine for couch-jotato's browser player"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]  # rlib: lets examples/hashbench.rs run natively
+
+[dependencies]
+jotato-core = { path = "../jotato-core" }
+wasm-bindgen = "=0.2.118"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+console_error_panic_hook = "0.1"
+# rand (via jgenesis cores) pulls getrandom 0.4; on wasm32-unknown-unknown it needs a backend
+getrandom = { version = "0.4", features = ["wasm_js"] }

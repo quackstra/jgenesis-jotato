@@ -1,0 +1,10 @@
+{
+  "frames": 600,
+  "hash": "hardware_hash",
+  "script": "frame f: x = f*1103515245+12345 mod 2^32; p1 = x & 0xF3FF; p2 = (x>>7) & 0xF3FF",
+  "digest": "FNV-1a 64 over comma-joined per-frame hex hashes",
+  "carts": {
+    "genesis": { "rom": "/tmp/jg-gen.md", "digest": "012bc913d2b432d7" },
+    "snes": { "rom": "/tmp/jg-snes.sfc", "digest": "8d8a3a5ef361a9d2" }
+  }
+}
