@@ -8,6 +8,9 @@
 //! ships no firmware.
 
 pub mod replay;
+// jotato: peeks + senses maps (new files, no core changes beyond one SNES WRAM reader).
+pub mod peek;
+pub mod senses;
 
 use bincode::{Decode, Encode};
 use genesis_config::{

@@ -7,7 +7,8 @@ members = [
     "frontend/*",
     "jotato/jotato-*",
 ]
-exclude = ["jotato/docs"]
+# jotato: data dirs under jotato/ are not crates
+exclude = ["jotato/docs", "jotato/senses"]
 default-members = ["frontend/jgenesis-gui"]
 resolver = "3"
 

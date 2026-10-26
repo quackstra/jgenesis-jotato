@@ -226,6 +226,12 @@ impl SnesEmulator {
         Ok(emulator)
     }
 
+    // jotato: read-only WRAM byte for test/senses peeks ($7E0000 + address).
+    #[must_use]
+    pub fn jotato_read_wram(&self, address: u32) -> u8 {
+        self.memory.read_wram(address)
+    }
+
     #[must_use]
     pub fn cartridge_title(&mut self) -> String {
         self.memory.cartridge_title()

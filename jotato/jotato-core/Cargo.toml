@@ -10,6 +10,7 @@ bincode = { workspace = true }
 genesis-config = { workspace = true }
 genesis-core = { workspace = true }
 jgenesis-common = { workspace = true }
+serde_json = { workspace = true }
 segacd-core = { workspace = true }
 snes-config = { workspace = true }
 snes-core = { workspace = true }

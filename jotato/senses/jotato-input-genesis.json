@@ -1,0 +1,13 @@
+{
+  "cart": "jotato-input-genesis",
+  "system": "genesis",
+  "notes": "jotato/test_carts.py genesis: 3-button pad on port 1, polled once per vblank",
+  "senses": [
+    {"name": "player_x", "addr": "0xFF0000", "type": "u16be", "unit": "px", "notes": "+1/frame Right, -1/frame Left, wraps"},
+    {"name": "player_x_signed", "addr": "0xFF0000", "type": "s16be", "unit": "px"},
+    {"name": "buttons", "addr": "0xFF0002", "type": "u8", "notes": "SACBRLDU, active high"},
+    {"name": "held_right", "addr": "0xFF0002", "type": "bool_bit", "bit": 3},
+    {"name": "held_left", "addr": "0xFF0002", "type": "bool_bit", "bit": 2},
+    {"name": "held_a", "addr": "0xFF0002", "type": "bool_bit", "bit": 6, "notes": "backdrop blue while held"}
+  ]
+}
