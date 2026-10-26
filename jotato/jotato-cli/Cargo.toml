@@ -1,0 +1,13 @@
+[package]
+name = "jotato-cli"
+version = { workspace = true }
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "jotato command line: record/replay/inspect .jlog input logs"
+
+[[bin]]
+name = "jotato"
+path = "src/main.rs"
+
+[dependencies]
+jotato-core = { path = "../jotato-core" }

@@ -7,6 +7,8 @@
 //! and no SNES coprocessors that need firmware ROMs (DSP-n, ST01x), since padshell
 //! ships no firmware.
 
+pub mod replay;
+
 use bincode::{Decode, Encode};
 use genesis_config::{
     GenesisButton, GenesisEmulatorConfig, Opn2BusyBehavior, PcmInterpolation, S32XColorTint,
