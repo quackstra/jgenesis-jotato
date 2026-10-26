@@ -231,14 +231,14 @@ impl SnesEmulator {
         self.memory.cartridge_title()
     }
 
-    #[inline]
-    #[must_use]
     /// jotato: read-only WRAM byte at offset 0..0x20000 ($7E0000 + offset).
     #[must_use]
     pub fn peek_work_ram(&self, offset: u32) -> u8 {
         self.memory.read_wram(offset)
     }
 
+    #[inline]
+    #[must_use]
     pub fn has_sram(&self) -> bool {
         self.memory.has_battery_backed_sram()
     }
