@@ -2381,6 +2381,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "jotato-core"
+version = "0.14.1"
+dependencies = [
+ "bincode",
+ "genesis-config",
+ "genesis-core",
+ "jgenesis-common",
+ "segacd-core",
+ "snes-config",
+ "snes-core",
+]
+
+[[package]]
 name = "js-sys"
 version = "0.3.103"
 source = "registry+https://github.com/rust-lang/crates.io-index"

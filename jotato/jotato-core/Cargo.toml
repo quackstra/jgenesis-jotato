@@ -1,0 +1,18 @@
+[package]
+name = "jotato-core"
+version = { workspace = true }
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "couch-jotato's deterministic machine layer over jgenesis cores: frame stepping, snapshots, hardware hashes"
+
+[dependencies]
+bincode = { workspace = true }
+genesis-config = { workspace = true }
+genesis-core = { workspace = true }
+jgenesis-common = { workspace = true }
+segacd-core = { workspace = true }
+snes-config = { workspace = true }
+snes-core = { workspace = true }
+
+[lints]
+workspace = true

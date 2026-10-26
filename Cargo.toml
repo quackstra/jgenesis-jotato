@@ -5,6 +5,7 @@ members = [
     "config/*",
     "backend/*",
     "frontend/*",
+    "jotato/*",
 ]
 default-members = ["frontend/jgenesis-gui"]
 resolver = "3"
