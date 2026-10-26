@@ -66,7 +66,17 @@ impl Memory {
 
         log::info!("Cartridge has battery-backed SRAM: {}", cartridge.has_battery());
 
-        let main_ram: Vec<u8> = iter::repeat_with(rand::random).take(MAIN_RAM_LEN).collect();
+        // padshell: power-on RAM is a fixed xorshift pattern, not OS randomness, so the same
+        // ROM + inputs always produce the same machine (replays, rollback, snapshots).
+        let mut x: u32 = 0x2545_F491;
+        let main_ram: Vec<u8> = iter::repeat_with(|| {
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            x as u8
+        })
+        .take(MAIN_RAM_LEN)
+        .collect();
 
         Ok(Self {
             cartridge,

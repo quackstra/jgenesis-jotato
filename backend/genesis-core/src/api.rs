@@ -86,6 +86,18 @@ pub struct GenesisEmulator {
 }
 
 impl GenesisEmulator {
+    /// padshell: the emulated hardware only (CPUs, bus incl. VDP/YM2612/PSG registers,
+    /// RAM, cartridge state, timing). Excludes the host-side audio resampler/filters and
+    /// config, which never feed back into the machine. This is what determinism is judged on.
+    pub fn encode_hardware_state(&self) -> Result<Vec<u8>, bincode::error::EncodeError> {
+        let cfg = bincode::config::standard();
+        let mut out = bincode::encode_to_vec(&self.m68k, cfg)?;
+        out.extend(bincode::encode_to_vec(&self.z80, cfg)?);
+        out.extend(bincode::encode_to_vec(self.bus.partial_clone(), cfg)?);
+        out.extend(bincode::encode_to_vec(self.timing_mode, cfg)?);
+        Ok(out)
+    }
+
     /// # Errors
     ///
     /// Propagates any errors encountered while initializing Sega CD (if Sega CD is enabled).
