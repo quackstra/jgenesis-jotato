@@ -74,4 +74,14 @@ impl Machine {
     pub fn hardware_hash(&self) -> Result<String, JsError> {
         self.0.hardware_hash().map_err(js)
     }
+
+    /// Cheap per-frame digest (16 hex chars); see jotato_core::fasthash.
+    pub fn frame_hash(&self) -> Result<String, JsError> {
+        self.0.frame_hash().map(|h| format!("{h:016x}")).map_err(js)
+    }
+
+    /// Bus-taps peek: `len` bytes of work RAM at console address `addr`.
+    pub fn peek(&self, addr: u32, len: u32) -> Result<Vec<u8>, JsError> {
+        self.0.peek(addr, len).map_err(js)
+    }
 }

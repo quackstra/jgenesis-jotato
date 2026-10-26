@@ -129,3 +129,42 @@ fn senses_files_validate() {
         assert!(senses::parse(bad).is_err(), "should reject {bad}");
     }
 }
+
+/// Senses read live through `Machine` (bus-taps peek) must equal reads from a frozen copy,
+/// and the SNES auto-joypad lag is exactly one frame (hardware behaviour, pinned).
+#[test]
+fn senses_live_peek_and_exact_joypad_lag() {
+    use jotato_core::peek::Peek;
+    for (sys, rom, senses) in [
+        ("genesis", &include_bytes!("carts/input_genesis.bin")[..], include_str!("../../senses/jotato-input-genesis.json")),
+        ("snes", &include_bytes!("carts/input_snes.bin")[..], include_str!("../../senses/jotato-input-snes.json")),
+    ] {
+        let map = jotato_core::senses::parse(senses).unwrap();
+        let mut m = jotato_core::Machine::new(sys, rom.to_vec(), None).unwrap();
+        for _ in 0..10 {
+            m.run_frame(0, 0).unwrap();
+        }
+        let right = 1 << 15;
+        let left = 1 << 14;
+        let x = |m: &mut jotato_core::Machine| match map.get("player_x").unwrap().read(&*m as &dyn Peek).unwrap() {
+            jotato_core::senses::SenseValue::Int(v) => v,
+            other => panic!("{other:?}"),
+        };
+        let x0 = x(&mut m);
+        for _ in 0..60 {
+            m.run_frame(right, 0).unwrap();
+        }
+        let after_right = x(&mut m) - x0;
+        for _ in 0..30 {
+            m.run_frame(left, 0).unwrap();
+        }
+        let after_left = x(&mut m) - x0;
+        let live = map.read_all(&m).unwrap();
+        let frozen = map.read_all(&m.debug_work_ram()).unwrap();
+        assert_eq!(live, frozen, "{sys}: live peek vs frozen copy");
+        let lag = if sys == "snes" { 1 } else { 0 };
+        assert_eq!(after_right, 60 - lag, "{sys}: right");
+        // the first Left frame still applies the latched Right on SNES: net 60 - 30 + lag
+        assert_eq!(after_left, 30 + lag, "{sys}: after left");
+    }
+}

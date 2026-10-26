@@ -1,5 +1,6 @@
-//! jotato: read-only memory peeks for tests and senses maps. A stand-in until the
-//! bus-taps API lands; anything implementing `Peek` plugs into `senses`.
+//! jotato: read-only memory peeks for senses maps. `Machine` implements `Peek` directly
+//! (via the bus-taps work-RAM reader), so `SensesMap::read_all(&machine)` works live;
+//! `WorkRam` is a frozen copy for when you want to read many values from one instant.
 
 use crate::{Core, Error, Machine};
 
@@ -24,6 +25,13 @@ impl Peek for WorkRam {
             .filter(|o| o.checked_add(len).is_some_and(|end| end <= self.bytes.len()))
             .ok_or_else(|| Error(format!("peek ${addr:06X}+{len} outside work RAM")))?;
         Ok(self.bytes[start..start + len].to_vec())
+    }
+}
+
+impl Peek for Machine {
+    fn peek(&self, addr: u32, len: usize) -> Result<Vec<u8>, Error> {
+        let len = u32::try_from(len).map_err(|_| Error::new("peek length too large"))?;
+        Machine::peek(self, addr, len) // the bus-taps reader in taps.rs
     }
 }
 

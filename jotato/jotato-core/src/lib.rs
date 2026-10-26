@@ -8,6 +8,7 @@
 //! ships no firmware.
 
 pub mod replay;
+pub mod fasthash; // jotato: per-frame digest
 // jotato: peeks + senses maps (new files, no core changes beyond one SNES WRAM reader).
 pub mod peek;
 pub mod senses;
@@ -453,6 +454,20 @@ impl Machine {
             h = (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3);
         }
         Ok(format!("{h:016x}"))
+    }
+
+    /// Cheap per-frame digest of the machine (hardware only; see `fasthash`). Streams the
+    /// save-state encoding into a word hasher instead of building the ~1 MB snapshot.
+    /// Different values from `hardware_hash`, which stays the golden-digest definition.
+    pub fn frame_hash(&self) -> Result<u64, Error> {
+        let cfg = bincode::config::standard();
+        let mut h = fasthash::WordHasher::default();
+        match &self.core {
+            Core::Genesis(e, _) => bincode::encode_into_writer(e.to_save_state(), &mut h, cfg),
+            Core::Snes(e, _) => bincode::encode_into_writer(e.to_save_state(), &mut h, cfg),
+        }
+        .map_err(|e| Error::new(&e.to_string()))?;
+        Ok(h.finish())
     }
 
     pub fn reset(&mut self) {
