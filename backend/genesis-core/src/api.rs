@@ -98,6 +98,12 @@ impl GenesisEmulator {
         Ok(out)
     }
 
+    /// jotato: read-only work-RAM byte at offset 0..0x10000 ($FF0000 + offset).
+    #[must_use]
+    pub fn peek_work_ram(&self, offset: u32) -> u8 {
+        self.bus.memory.peek_main_ram(offset)
+    }
+
     /// # Errors
     ///
     /// Propagates any errors encountered while initializing Sega CD (if Sega CD is enabled).

@@ -132,6 +132,11 @@ impl Memory {
     }
 
     pub fn write_wram(&mut self, address: u32, value: u8) {
+        // jotato: bus tap (side channel, not save state)
+        if jgenesis_common::tap::active() {
+            let i = (address as usize) & (MAIN_RAM_LEN - 1);
+            jgenesis_common::tap::record(0x7E0000 + i as u32, self.main_ram[i], value);
+        }
         self.main_ram[(address as usize) & (MAIN_RAM_LEN - 1)] = value;
     }
 
@@ -142,6 +147,11 @@ impl Memory {
     }
 
     pub fn write_wram_port(&mut self, value: u8) {
+        // jotato: bus tap (side channel, not save state)
+        if jgenesis_common::tap::active() {
+            let i = self.wram_port_address as usize;
+            jgenesis_common::tap::record(0x7E0000 + i as u32, self.main_ram[i], value);
+        }
         self.main_ram[self.wram_port_address as usize] = value;
         self.increment_wram_port_address();
     }

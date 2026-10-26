@@ -26,6 +26,9 @@ use std::collections::HashMap;
 use std::convert::Infallible;
 use std::num::{NonZeroU16, NonZeroU64};
 
+mod taps; // jotato: bus taps (peek/watch), see taps.rs
+pub use taps::TapEvent;
+
 /// Errors from the machine layer (kept as plain strings so wasm/CLI frontends can wrap them).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error(pub String);
@@ -303,6 +306,7 @@ pub struct Machine {
     audio: Audio,
     saves: Saves,
     save_ext: &'static str,
+    taps: taps::Taps, // jotato: bus taps
 }
 
 impl Machine {
@@ -336,13 +340,14 @@ impl Machine {
             other => return Err(Error::new(&format!("unsupported system {other}"))),
         };
         saves.dirty = false;
-        let mut m = Machine { core, frame: Frame::default(), audio: Audio::default(), saves, save_ext };
+        let mut m = Machine { core, frame: Frame::default(), audio: Audio::default(), saves, save_ext, taps: Default::default() };
         m.update_audio_rate(SAMPLE_RATE as u64);
         Ok(m)
     }
 
     /// Run until the core renders one frame. p1/p2: standard-mapping button bitmasks.
     pub fn run_frame(&mut self, p1: u32, p2: u32) -> Result<(), Error> {
+        let _tap_guard = self.taps.arm(); // jotato: bus taps
         let (frame, audio, saves) = (&mut self.frame, &mut self.audio, &mut self.saves);
         macro_rules! step {
             ($emu:expr, $inputs:expr, $map:ident) => {{
