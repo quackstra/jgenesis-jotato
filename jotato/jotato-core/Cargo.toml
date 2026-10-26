@@ -13,6 +13,7 @@ jgenesis-common = { workspace = true }
 segacd-core = { workspace = true }
 snes-config = { workspace = true }
 snes-core = { workspace = true }
+sha2 = "0.10.9"
 
 [lints]
 workspace = true

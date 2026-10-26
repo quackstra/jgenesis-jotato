@@ -7,6 +7,7 @@ members = [
     "frontend/*",
     "jotato/jotato-*",
 ]
+exclude = ["jotato/docs"]
 default-members = ["frontend/jgenesis-gui"]
 resolver = "3"
 
