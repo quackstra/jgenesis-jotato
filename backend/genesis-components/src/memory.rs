@@ -65,6 +65,12 @@ impl Memory {
     }
 
     pub fn write_main_ram_byte(&mut self, address: u32, value: u8) {
+        // jotato: bus tap (side channel, not save state)
+        if jgenesis_common::tap::active() {
+            let old = self.main_ram[((address & 0xFFFF) >> 1) as usize].to_be_bytes()
+                [(address & 1) as usize];
+            jgenesis_common::tap::record(0xFF0000 | (address & 0xFFFF), old, value);
+        }
         let word = &mut self.main_ram[((address & 0xFFFF) >> 1) as usize];
         if !address.bit(0) {
             word.set_msb(value);
@@ -74,6 +80,14 @@ impl Memory {
     }
 
     pub fn write_main_ram_word(&mut self, address: u32, value: u16) {
+        // jotato: bus tap (side channel, not save state)
+        if jgenesis_common::tap::active() {
+            let a = 0xFF0000 | (address & 0xFFFE);
+            let old = self.main_ram[((address & 0xFFFF) >> 1) as usize].to_be_bytes();
+            let new = value.to_be_bytes();
+            jgenesis_common::tap::record(a, old[0], new[0]);
+            jgenesis_common::tap::record(a + 1, old[1], new[1]);
+        }
         self.main_ram[((address & 0xFFFF) >> 1) as usize] = value;
     }
 
@@ -88,6 +102,12 @@ impl Memory {
 
     pub fn reload_config(&mut self, config: &GenesisEmulatorConfig) {
         self.ram_cheat_overrides.update_cheat_codes(&config.cheat_codes);
+    }
+
+    /// jotato: raw work-RAM byte at offset (0..64 KiB), ignoring cheat overrides.
+    #[must_use]
+    pub fn peek_main_ram(&self, offset: u32) -> u8 {
+        self.main_ram[((offset & 0xFFFF) >> 1) as usize].to_be_bytes()[(offset & 1) as usize]
     }
 
     #[must_use]

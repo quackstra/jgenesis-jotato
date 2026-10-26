@@ -9,6 +9,7 @@ pub mod num;
 pub mod paths;
 pub mod rom;
 pub mod sync;
+pub mod tap; // jotato: bus taps
 pub mod timeutils;
 
 pub use paths::{determine_emulator_dir, fix_appimage_relative_path, is_appimage_build};
