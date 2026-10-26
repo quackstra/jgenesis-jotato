@@ -1,0 +1,12 @@
+{
+  "cart": "jotato-input-snes",
+  "system": "snes",
+  "notes": "jotato/test_carts.py snes: auto-joypad read, $4219 high byte",
+  "senses": [
+    {"name": "player_x", "addr": "0x7E0000", "type": "u16le", "unit": "px", "notes": "+1/frame Right, -1/frame Left, wraps"},
+    {"name": "buttons", "addr": "0x7E0002", "type": "u8", "notes": "$4219: B Y Select Start Up Down Left Right"},
+    {"name": "held_right", "addr": "0x7E0002", "type": "bool_bit", "bit": 0},
+    {"name": "held_left", "addr": "0x7E0002", "type": "bool_bit", "bit": 1},
+    {"name": "held_b", "addr": "0x7E0002", "type": "bool_bit", "bit": 7, "notes": "backdrop blue while held"}
+  ]
+}

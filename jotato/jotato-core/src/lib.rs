@@ -7,6 +7,10 @@
 //! and no SNES coprocessors that need firmware ROMs (DSP-n, ST01x), since padshell
 //! ships no firmware.
 
+// jotato: peeks + senses maps (new files, no core changes beyond one SNES WRAM reader).
+pub mod peek;
+pub mod senses;
+
 use bincode::{Decode, Encode};
 use genesis_config::{
     GenesisButton, GenesisEmulatorConfig, Opn2BusyBehavior, PcmInterpolation, S32XColorTint,

@@ -2389,6 +2389,7 @@ dependencies = [
  "genesis-core",
  "jgenesis-common",
  "segacd-core",
+ "serde_json",
  "snes-config",
  "snes-core",
 ]
