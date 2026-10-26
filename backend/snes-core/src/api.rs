@@ -11,6 +11,7 @@ use crate::{bus, ppu};
 use bincode::error::EncodeError;
 use bincode::{Decode, Encode};
 use crc::Crc;
+use jgenesis_common::host_only::HostOnly;
 use jgenesis_common::frontend::{
     AudioOutput, Color, EmulatorConfigTrait, EmulatorTrait, InputPoller, NtscPerFrameParams,
     PartialClone, RenderFrameOptions, Renderer, SaveWriter, TickEffect, TimingMode,
@@ -155,7 +156,9 @@ pub struct SnesEmulator {
     memory: Memory,
     ppu: Ppu,
     apu: Apu,
-    audio_resampler: AudioResampler,
+    // jotato: host-side audio client; not encoded or partial-cloned (see HostOnly)
+    #[partial_clone(default)]
+    audio_resampler: HostOnly<AudioResampler>,
     total_master_cycles: u64,
     latched_interrupts: Option<LatchedInterrupts>,
     memory_refresh_pending: bool,
@@ -208,7 +211,7 @@ impl SnesEmulator {
             memory,
             ppu,
             apu,
-            audio_resampler: AudioResampler::new(),
+            audio_resampler: HostOnly::new(AudioResampler::new()),
             total_master_cycles: 0,
             latched_interrupts: None,
             memory_refresh_pending: false,
@@ -467,6 +470,8 @@ impl EmulatorTrait for SnesEmulator {
     fn load_state(&mut self, mut state: Self::SaveState) {
         state.memory.take_rom_from(&mut self.memory);
         state.coprocessor_roms = mem::take(&mut self.coprocessor_roms);
+        // jotato: the resampler is not in the save state; keep the live one
+        state.audio_resampler.take_from(&mut self.audio_resampler);
         *self = state;
     }
 

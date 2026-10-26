@@ -11,6 +11,7 @@ use cdrom::reader::CdRom;
 use genesis_components::cartridge::Cartridge;
 use genesis_components::vdp::{Vdp, VdpTickEffect};
 use genesis_config::{GenesisButton, GenesisEmulatorConfig, GenesisInputs, GenesisRegion};
+use jgenesis_common::host_only::HostOnly;
 use jgenesis_common::frontend::{
     AudioOutput, EmulatorTrait, InputPoller, Modal, PartialClone, RenderFrameOptions, Renderer,
     SaveWriter, TickEffect, TickResult, TimingMode,
@@ -80,7 +81,9 @@ pub struct GenesisEmulator {
     #[partial_clone(partial)]
     bus: GenesisBus,
     timing_mode: TimingMode,
-    audio_resampler: GenesisAudioResampler,
+    // jotato: host-side audio client; not encoded or partial-cloned (see HostOnly)
+    #[partial_clone(default)]
+    audio_resampler: HostOnly<GenesisAudioResampler>,
     hardware: GenesisHardware,
     config: GenesisEmulatorConfig,
 }
@@ -179,7 +182,7 @@ impl GenesisEmulator {
         let m68k = M68000::builder().allow_tas_writes(false).name("Main".into()).build();
         let z80 = Z80::new();
 
-        let audio_resampler = GenesisAudioResampler::new(hardware, timing_mode, &config);
+        let audio_resampler = HostOnly::new(GenesisAudioResampler::new(hardware, timing_mode, &config));
 
         let mut emulator = Self { m68k, z80, bus, timing_mode, audio_resampler, hardware, config };
 
@@ -292,7 +295,7 @@ impl GenesisEmulator {
             m68k_cycles,
             elapsed_mclk_cycles,
             m68k_wait,
-            &mut self.audio_resampler,
+            &mut *self.audio_resampler,
             debugger.as_mut().map(|debugger| debugger.with_cpus(&mut self.m68k, &mut self.z80)),
         )?;
 
@@ -504,6 +507,9 @@ impl EmulatorTrait for GenesisEmulator {
         {
             state_sega_cd.take_bios_and_disc_from(self_sega_cd);
         }
+
+        // jotato: the resampler is not in the save state; keep the live one
+        state.audio_resampler.take_from(&mut self.audio_resampler);
 
         *self = state;
     }
